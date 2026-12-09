@@ -624,6 +624,20 @@
 				left: 0;
 			}
 
+			/* Réserve un espace en bas du menu : le bouton ☰ flottant (56px + 20px)
+			   ne doit plus masquer la liste « Agencement » ; on peut la faire défiler au-dessus. */
+			.sidebar {
+				padding-bottom: calc(6rem + env(safe-area-inset-bottom, 0px));
+				-webkit-overflow-scrolling: touch;
+				overscroll-behavior: contain;
+			}
+			/* Hauteur réelle visible (barre d'adresse du navigateur mobile exclue) */
+			@supports (height: 100dvh) {
+				.sidebar {
+					height: calc(var(--dvh100, 100dvh) - 3.125rem);
+				}
+			}
+
 			/* Bouton hamburger pour ouvrir la sidebar */
 			.menu-toggle {
 				display: block;
@@ -780,6 +794,19 @@
 
 		.sync-spinner.active {
 			display: inline-block;
+		}
+
+		/* Le spinner du pavé Drive est un <div> enfant de .burger-section-body :
+		   la règle « .burger-section-body > div { display:flex } » l'affichait en permanence.
+		   On force donc son masquage tant qu'il n'est pas actif. */
+		.burger-section-body > .sync-spinner {
+			display: none;
+			flex-shrink: 0;
+			align-self: center;
+			margin-left: 0;
+		}
+		.burger-section-body > .sync-spinner.active {
+			display: block;
 		}
 
 		@keyframes spin {
@@ -6477,6 +6504,7 @@ function applyLayoutPreset(key, save) {
 	// Compense le zoom sur les unités vh/vw (sinon la page déborde de l'écran)
 	document.documentElement.style.setProperty('--vh', (1 / scale) + 'vh');
 	document.documentElement.style.setProperty('--vw', (1 / scale) + 'vw');
+	document.documentElement.style.setProperty('--dvh100', (100 / scale) + 'dvh');
 	const sel = document.getElementById('layoutSelect');
 	if (sel && sel.value !== key) sel.value = key;
 	if (save) {
